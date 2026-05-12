@@ -1,0 +1,79 @@
+/* Custom styling additions to Tailwind */
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.input-with-icon {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.currency-symbol {
+    position: absolute;
+    left: 0.75rem;
+    color: #6b7280; /* text-gray-500 */
+    font-weight: 500;
+}
+
+.dark .currency-symbol {
+    color: #9ca3af; /* text-gray-400 */
+}
+
+.money-input {
+    display: block;
+    width: 100%;
+    border-radius: 0.375rem; /* rounded-md */
+    border: 1px solid #d1d5db; /* border-gray-300 */
+    padding-left: 1.75rem;
+    padding-right: 0.75rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    font-size: 0.875rem; /* sm:text-sm */
+    transition: all 0.2s;
+}
+
+.dark .money-input {
+    background-color: #0d0d17; /* bg-charcoal-950 */
+    border-color: #0d0d17;
+    color: #f3f4f6; /* text-gray-100 */
+}
+
+.money-input:focus {
+    outline: none;
+    border-color: #4361EE; /* focus:border-electric */
+    box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2); /* focus:ring-electric */
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.875rem; /* text-sm */
+    font-weight: 500; /* font-medium */
+    margin-bottom: 0.25rem;
+    color: #374151; /* text-gray-700 */
+}
+
+.dark .form-group label {
+    color: #d1d5db; /* text-gray-300 */
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.3s ease-out forwards;
+}
+
+/* Hide spin buttons on number inputs */
+input[type=number]::-webkit-inner-spin-button, 
+input[type=number]::-webkit-outer-spin-button { 
+  -webkit-appearance: none; 
+  margin: 0; 
+}
+input[type=number] {
+  -moz-appearance: textfield;
+}

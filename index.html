@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Income Tax Calculator FY 2025-26</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        charcoal: {
+                            50: '#f5f5f7',
+                            100: '#e1e1e6',
+                            800: '#232338',
+                            900: '#1A1A2E',
+                            950: '#0d0d17',
+                        },
+                        electric: '#4361EE',
+                        emerald: '#06D6A0',
+                        gold: '#FFD700',
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-charcoal-900 dark:text-gray-100 font-sans transition-colors duration-200">
+    <div id="app" class="flex flex-col min-h-screen">
+        <header class="bg-white dark:bg-charcoal-800 shadow-sm sticky top-0 z-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="calculator" class="w-6 h-6 text-electric"></i>
+                    <h1 class="text-xl font-bold tracking-tight">TaxCalc 2025-26</h1>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-charcoal-950 transition-colors" aria-label="Toggle Dark Mode">
+                        <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                    </button>
+                    <button id="reset-btn" class="flex items-center gap-1 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-electric dark:hover:text-electric transition-colors">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8 relative">
+            
+            <!-- Left Side: Wizard Forms -->
+            <div class="flex-grow lg:w-2/3 space-y-6" id="wizard-container">
+                <!-- Step Navigation -->
+                <nav aria-label="Progress">
+                    <ol role="list" class="flex space-x-2 rounded-md bg-white dark:bg-charcoal-800 p-2 shadow-sm border border-gray-100 dark:border-charcoal-950">
+                        <li class="flex-1">
+                            <button data-step="1" class="step-btn w-full px-3 py-2 text-sm font-medium text-electric border-b-2 border-electric focus:outline-none transition-colors">1. Profile</button>
+                        </li>
+                        <li class="flex-1">
+                            <button data-step="2" class="step-btn w-full px-3 py-2 text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 border-b-2 border-transparent focus:outline-none transition-colors">2. Income</button>
+                        </li>
+                        <li class="flex-1">
+                            <button data-step="3" class="step-btn w-full px-3 py-2 text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 border-b-2 border-transparent focus:outline-none transition-colors">3. Deductions</button>
+                        </li>
+                        <li class="flex-1">
+                            <button data-step="4" class="step-btn w-full px-3 py-2 text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 border-b-2 border-transparent focus:outline-none transition-colors">4. Results</button>
+                        </li>
+                    </ol>
+                </nav>
+
+                <!-- Step 1: Profile -->
+                <section id="step-1" class="step-content bg-white dark:bg-charcoal-800 rounded-xl shadow-sm border border-gray-100 dark:border-charcoal-950 p-6 animate-fade-in">
+                    <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i data-lucide="user"></i> Taxpayer Profile</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Financial Year</label>
+                            <input type="text" value="FY 2025-26 (AY 2026-27)" disabled class="mt-1 block w-full rounded-md border-gray-300 dark:border-charcoal-950 bg-gray-100 dark:bg-charcoal-950 text-gray-500 dark:text-gray-400 shadow-sm focus:border-electric focus:ring-electric sm:text-sm px-3 py-2">
+                        </div>
+                        <div>
+                            <label for="category" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Category</label>
+                            <select id="category" class="mt-1 block w-full rounded-md border border-gray-300 dark:border-charcoal-950 bg-white dark:bg-charcoal-950 text-gray-900 dark:text-gray-100 shadow-sm focus:border-electric focus:ring-electric sm:text-sm px-3 py-2 transition-colors">
+                                <option value="individual">Individual (Below 60 years)</option>
+                                <option value="senior">Senior Citizen (60-79 years)</option>
+                                <option value="super_senior">Super Senior Citizen (80+ years)</option>
+                                <option value="huf">HUF</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="residential_status" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Residential Status</label>
+                            <select id="residential_status" class="mt-1 block w-full rounded-md border border-gray-300 dark:border-charcoal-950 bg-white dark:bg-charcoal-950 text-gray-900 dark:text-gray-100 shadow-sm focus:border-electric focus:ring-electric sm:text-sm px-3 py-2 transition-colors">
+                                <option value="resident">Resident</option>
+                                <option value="nri">Non-Resident Indian (NRI)</option>
+                                <option value="rnor">Resident but Not Ordinarily Resident (RNOR)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="employer_type" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Employer Type</label>
+                            <select id="employer_type" class="mt-1 block w-full rounded-md border border-gray-300 dark:border-charcoal-950 bg-white dark:bg-charcoal-950 text-gray-900 dark:text-gray-100 shadow-sm focus:border-electric focus:ring-electric sm:text-sm px-3 py-2 transition-colors">
+                                <option value="private">Private Sector</option>
+                                <option value="government">Government</option>
+                                <option value="pensioner">Pensioner</option>
+                                <option value="none">Not Salaried</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-8 flex justify-end">
+                        <button onclick="nextStep(2)" class="inline-flex items-center gap-2 px-4 py-2 bg-electric text-white rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-electric transition-colors shadow-sm font-medium">
+                            Continue <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Step 2: Income -->
+                <section id="step-2" class="step-content hidden bg-white dark:bg-charcoal-800 rounded-xl shadow-sm border border-gray-100 dark:border-charcoal-950 p-6 animate-fade-in">
+                    <h2 class="text-xl font-bold mb-4 flex items-center gap-2"><i data-lucide="briefcase"></i> Income Details</h2>
+                    
+                    <div class="space-y-6">
+                        <!-- Salary Income -->
+                        <div class="bg-gray-50 dark:bg-charcoal-950 rounded-lg p-4 border border-gray-200 dark:border-charcoal-900">
+                            <h3 class="text-lg font-medium mb-3 text-gray-900 dark:text-white">A. Income from Salary</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="form-group">
+                                    <label>Basic Salary (Yearly)</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="inc_salary_basic" class="money-input" value="0">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>HRA Received</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="inc_salary_hra" class="money-input" value="0">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Special & Other Allowances</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="inc_salary_other" class="money-input" value="0">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>LTA Exempt (Old Regime)</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="inc_salary_lta_exempt" class="money-input" value="0">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Professional Tax Paid</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="inc_salary_pt" class="money-input" value="0">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- HRA Calculator Toggle -->
+                            <div class="mt-4 border-t border-gray-200 dark:border-charcoal-800 pt-4">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="calc_hra_toggle" class="rounded text-electric focus:ring-electric border-gray-300 dark:border-gray-600 bg-white dark:bg-charcoal-900">
+                                    <span class="text-sm font-medium">Calculate HRA Exemption (Old Regime)</span>
+                                </label>
+                                <div id="hra_calc_panel" class="hidden mt-3 grid grid-cols-1 md:grid-cols-2 gap-4 bg-white dark:bg-charcoal-800 p-3 rounded border border-gray-200 dark:border-charcoal-900">
+                                    <div class="form-group">
+                                        <label>City Type</label>
+                                        <select id="hra_city" class="w-full rounded-md border border-gray-300 dark:border-charcoal-950 bg-white dark:bg-charcoal-950 px-3 py-2">
+                                            <option value="metro">Metro (50% Basic)</option>
+                                            <option value="non_metro">Non-Metro (40% Basic)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Actual Rent Paid (Yearly)</label>
+                                        <div class="input-with-icon">
+                                            <span class="currency-symbol">₹</span>
+                                            <input type="text" id="hra_rent_paid" class="money-input" value="0">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- House Property -->
+                        <div class="bg-gray-50 dark:bg-charcoal-950 rounded-lg p-4 border border-gray-200 dark:border-charcoal-900">
+                            <h3 class="text-lg font-medium mb-3 text-gray-900 dark:text-white">B. Income from House Property</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="form-group">
+                                    <label>Interest on Home Loan (Self-Occupied)</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="inc_hp_self_interest" class="money-input" value="0">
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-1">Capped at ₹2L in Old Regime. Nil in New Regime.</p>
+                                </div>
+                                <div class="form-group">
+                                    <label>Rental Income Received (Let-out)</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="inc_hp_letout_rent" class="money-input" value="0">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Municipal Taxes Paid</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="inc_hp_letout_taxes" class="money-input" value="0">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Interest on Home Loan (Let-out)</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="inc_hp_letout_interest" class="money-input" value="0">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Capital Gains -->
+                        <div class="bg-gray-50 dark:bg-charcoal-950 rounded-lg p-4 border border-gray-200 dark:border-charcoal-900">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-lg font-medium text-gray-900 dark:text-white">C. Capital Gains (Budget 2025 Rates)</h3>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="form-group">
+                                    <label>STCG on Equity (111A - 20%)</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="inc_cg_stcg_111a" class="money-input" value="0">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Other STCG (Normal Slab Rates)</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="inc_cg_stcg_normal" class="money-input" value="0">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>LTCG on Equity (112A - 12.5%)</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="inc_cg_ltcg_112a" class="money-input" value="0">
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-1">₹1.25L exemption applies automatically.</p>
+                                </div>
+                                <div class="form-group">
+                                    <label>Other LTCG (112 - 12.5% w/o indexation)</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="inc_cg_ltcg_normal" class="money-input" value="0">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Business & Other Sources -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-gray-50 dark:bg-charcoal-950 rounded-lg p-4 border border-gray-200 dark:border-charcoal-900">
+                                <h3 class="text-lg font-medium mb-3 text-gray-900 dark:text-white">D. Business/Profession</h3>
+                                <div class="form-group mb-4">
+                                    <label>Net Profit / Presumptive Income</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="inc_business_profit" class="money-input" value="0">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 dark:bg-charcoal-950 rounded-lg p-4 border border-gray-200 dark:border-charcoal-900">
+                                <h3 class="text-lg font-medium mb-3 text-gray-900 dark:text-white">E. Other Sources</h3>
+                                <div class="space-y-3">
+                                    <div class="form-group">
+                                        <label>Savings Bank Interest</label>
+                                        <div class="input-with-icon">
+                                            <span class="currency-symbol">₹</span>
+                                            <input type="text" id="inc_os_savings" class="money-input" value="0">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>FD / Bonds / Dividends</label>
+                                        <div class="input-with-icon">
+                                            <span class="currency-symbol">₹</span>
+                                            <input type="text" id="inc_os_fds" class="money-input" value="0">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex justify-between">
+                        <button onclick="nextStep(1)" class="inline-flex items-center gap-2 px-4 py-2 bg-gray-200 dark:bg-charcoal-900 text-gray-800 dark:text-gray-200 rounded-md hover:bg-gray-300 dark:hover:bg-charcoal-950 focus:outline-none transition-colors shadow-sm font-medium">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                        </button>
+                        <button onclick="nextStep(3)" class="inline-flex items-center gap-2 px-4 py-2 bg-electric text-white rounded-md hover:bg-blue-600 focus:outline-none transition-colors shadow-sm font-medium">
+                            Continue <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Step 3: Deductions -->
+                <section id="step-3" class="step-content hidden bg-white dark:bg-charcoal-800 rounded-xl shadow-sm border border-gray-100 dark:border-charcoal-950 p-6 animate-fade-in">
+                    <div class="mb-6">
+                        <h2 class="text-xl font-bold flex items-center gap-2"><i data-lucide="shield-check"></i> Deductions (Chapter VI-A)</h2>
+                        <div class="mt-2 p-3 bg-yellow-50 dark:bg-yellow-900/30 border-l-4 border-yellow-400 text-yellow-800 dark:text-yellow-200 text-sm rounded">
+                            <p class="font-medium flex items-center gap-1"><i data-lucide="alert-circle" class="w-4 h-4"></i> Mostly Applicable to Old Regime</p>
+                            <p>Most of these deductions are <strong>not available</strong> under the New Regime. The calculator will automatically apply eligible ones to each regime.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- 80C Block -->
+                        <div class="bg-gray-50 dark:bg-charcoal-950 rounded-lg p-4 border border-gray-200 dark:border-charcoal-900">
+                            <h3 class="font-medium mb-3">Section 80C & Variants (Max ₹1.5L)</h3>
+                            <div class="space-y-3">
+                                <div class="form-group">
+                                    <label>80C (LIC, PPF, ELSS, EPF, etc.)</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="ded_80c" class="money-input" value="0">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>80CCD(1B) (NPS Additional - Max ₹50k)</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="ded_80ccd1b" class="money-input" value="0">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="flex justify-between items-center">
+                                        <span>80CCD(2) (Employer NPS)</span>
+                                        <span class="text-xs bg-emerald/20 text-emerald-600 dark:text-emerald-400 px-1.5 py-0.5 rounded font-medium">New Regime Also</span>
+                                    </label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="ded_80ccd2" class="money-input" value="0">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Health & Medical Block -->
+                        <div class="bg-gray-50 dark:bg-charcoal-950 rounded-lg p-4 border border-gray-200 dark:border-charcoal-900">
+                            <h3 class="font-medium mb-3">Health & Medical</h3>
+                            <div class="space-y-3">
+                                <div class="form-group">
+                                    <label>80D (Medical Insurance - Self & Family)</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="ded_80d_self" class="money-input" value="0">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>80D (Medical Insurance - Parents)</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="ded_80d_parents" class="money-input" value="0">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>80DD / 80DDB / 80U (Disability/Treatment)</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="ded_80dd_u" class="money-input" value="0">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Others Block -->
+                        <div class="bg-gray-50 dark:bg-charcoal-950 rounded-lg p-4 border border-gray-200 dark:border-charcoal-900 md:col-span-2">
+                            <h3 class="font-medium mb-3">Other Deductions</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="form-group">
+                                    <label>80E (Interest on Education Loan)</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="ded_80e" class="money-input" value="0">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>80G (Donations)</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="ded_80g" class="money-input" value="0">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>80TTA/TTB (Savings/FD Interest)</label>
+                                    <div class="input-with-icon">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="text" id="ded_80tta" class="money-input" disabled value="0">
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-1">Auto-calculated from "Other Sources" input</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex justify-between">
+                        <button onclick="nextStep(2)" class="inline-flex items-center gap-2 px-4 py-2 bg-gray-200 dark:bg-charcoal-900 text-gray-800 dark:text-gray-200 rounded-md hover:bg-gray-300 dark:hover:bg-charcoal-950 focus:outline-none transition-colors shadow-sm font-medium">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                        </button>
+                        <button onclick="nextStep(4)" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald text-white rounded-md hover:bg-emerald-600 focus:outline-none transition-colors shadow-sm font-bold text-lg">
+                            Calculate Tax <i data-lucide="check-circle" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Step 4: Results Dashboard -->
+                <section id="step-4" class="step-content hidden animate-fade-in">
+                    <!-- Winner Banner -->
+                    <div id="winner-banner" class="bg-gradient-to-r from-emerald-500 to-emerald-400 text-white rounded-xl shadow-lg p-6 mb-6 flex flex-col sm:flex-row items-center justify-between">
+                        <div>
+                            <h2 class="text-2xl font-bold flex items-center gap-2"><i data-lucide="award"></i> <span id="winner-text">New Regime is Better</span></h2>
+                            <p class="text-emerald-50 mt-1 text-lg">You save <span id="savings-amount" class="font-bold text-gold">₹0</span> by choosing this regime.</p>
+                        </div>
+                        <div class="mt-4 sm:mt-0 text-center bg-white/20 px-4 py-2 rounded-lg backdrop-blur-sm">
+                            <p class="text-sm font-medium text-emerald-50 mb-1">Effective Tax Rate</p>
+                            <p class="text-3xl font-bold" id="winner-etr">0%</p>
+                        </div>
+                    </div>
+
+                    <!-- Comparison Table -->
+                    <div id="results-capture" class="bg-white dark:bg-charcoal-800 rounded-xl shadow-sm border border-gray-100 dark:border-charcoal-950 overflow-hidden mb-6">
+                        <div class="px-6 py-4 border-b border-gray-100 dark:border-charcoal-950 bg-gray-50 dark:bg-charcoal-900 flex justify-between items-center">
+                            <h3 class="font-bold text-lg"><i data-lucide="bar-chart-2" class="inline w-5 h-5 text-electric"></i> Detailed Computation FY 2025-26</h3>
+                            <span class="text-sm font-medium bg-electric/10 text-electric px-2 py-1 rounded">Budget 2025</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-100 dark:bg-charcoal-950">
+                                        <th class="py-3 px-6 font-semibold text-gray-700 dark:text-gray-300">Particulars</th>
+                                        <th class="py-3 px-6 font-semibold text-gray-700 dark:text-gray-300 text-right">Old Regime</th>
+                                        <th class="py-3 px-6 font-semibold text-gray-700 dark:text-gray-300 text-right">New Regime</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100 dark:divide-charcoal-950">
+                                    <tr class="hover:bg-gray-50 dark:hover:bg-charcoal-900/50">
+                                        <td class="py-3 px-6">Gross Total Income</td>
+                                        <td class="py-3 px-6 text-right font-medium" id="res_old_gti">₹0</td>
+                                        <td class="py-3 px-6 text-right font-medium" id="res_new_gti">₹0</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 dark:hover:bg-charcoal-900/50 text-red-600 dark:text-red-400">
+                                        <td class="py-3 px-6 pl-10">- Standard Deduction</td>
+                                        <td class="py-3 px-6 text-right" id="res_old_sd">₹0</td>
+                                        <td class="py-3 px-6 text-right" id="res_new_sd">₹0</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 dark:hover:bg-charcoal-900/50 text-red-600 dark:text-red-400">
+                                        <td class="py-3 px-6 pl-10">- Chapter VI-A Deductions</td>
+                                        <td class="py-3 px-6 text-right" id="res_old_ded">₹0</td>
+                                        <td class="py-3 px-6 text-right" id="res_new_ded">₹0</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 dark:hover:bg-charcoal-900/50 bg-gray-50/50 dark:bg-charcoal-900/20">
+                                        <td class="py-3 px-6 font-semibold">Net Taxable Income</td>
+                                        <td class="py-3 px-6 text-right font-bold" id="res_old_nti">₹0</td>
+                                        <td class="py-3 px-6 text-right font-bold" id="res_new_nti">₹0</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 dark:hover:bg-charcoal-900/50">
+                                        <td class="py-3 px-6">Basic Tax on Normal Income</td>
+                                        <td class="py-3 px-6 text-right" id="res_old_tax_normal">₹0</td>
+                                        <td class="py-3 px-6 text-right" id="res_new_tax_normal">₹0</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 dark:hover:bg-charcoal-900/50">
+                                        <td class="py-3 px-6">Tax on Special Rate Income (CG)</td>
+                                        <td class="py-3 px-6 text-right" id="res_old_tax_special">₹0</td>
+                                        <td class="py-3 px-6 text-right" id="res_new_tax_special">₹0</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 dark:hover:bg-charcoal-900/50 text-emerald-600 dark:text-emerald-400">
+                                        <td class="py-3 px-6 pl-10">- Rebate u/s 87A</td>
+                                        <td class="py-3 px-6 text-right" id="res_old_rebate">₹0</td>
+                                        <td class="py-3 px-6 text-right" id="res_new_rebate">₹0</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 dark:hover:bg-charcoal-900/50">
+                                        <td class="py-3 px-6">Surcharge</td>
+                                        <td class="py-3 px-6 text-right" id="res_old_surcharge">₹0</td>
+                                        <td class="py-3 px-6 text-right" id="res_new_surcharge">₹0</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 dark:hover:bg-charcoal-900/50 text-emerald-600 dark:text-emerald-400">
+                                        <td class="py-3 px-6 pl-10">- Marginal Relief</td>
+                                        <td class="py-3 px-6 text-right" id="res_old_relief">₹0</td>
+                                        <td class="py-3 px-6 text-right" id="res_new_relief">₹0</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 dark:hover:bg-charcoal-900/50">
+                                        <td class="py-3 px-6">Health & Education Cess (4%)</td>
+                                        <td class="py-3 px-6 text-right" id="res_old_cess">₹0</td>
+                                        <td class="py-3 px-6 text-right" id="res_new_cess">₹0</td>
+                                    </tr>
+                                    <tr class="bg-gray-100 dark:bg-charcoal-950">
+                                        <td class="py-4 px-6 font-bold text-lg">Total Tax Liability</td>
+                                        <td class="py-4 px-6 text-right font-bold text-lg text-electric" id="res_old_total">₹0</td>
+                                        <td class="py-4 px-6 text-right font-bold text-lg text-electric" id="res_new_total">₹0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Charts & Insights -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-white dark:bg-charcoal-800 rounded-xl shadow-sm border border-gray-100 dark:border-charcoal-950 p-6">
+                            <h3 class="font-medium text-center mb-4">Income Breakdown</h3>
+                            <div class="w-full h-64 flex justify-center">
+                                <canvas id="incomeChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-charcoal-800 rounded-xl shadow-sm border border-gray-100 dark:border-charcoal-950 p-6">
+                            <h3 class="font-medium text-center mb-4">Tax Liability Comparison</h3>
+                            <div class="w-full h-64 flex justify-center">
+                                <canvas id="taxChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-4 justify-between mt-8">
+                        <button onclick="nextStep(3)" class="inline-flex items-center gap-2 px-4 py-2 bg-gray-200 dark:bg-charcoal-900 text-gray-800 dark:text-gray-200 rounded-md hover:bg-gray-300 dark:hover:bg-charcoal-950 focus:outline-none transition-colors shadow-sm font-medium">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i> Edit Details
+                        </button>
+                        <div class="flex gap-2">
+                            <button id="btn-export-csv" class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-charcoal-700 bg-white dark:bg-charcoal-800 text-gray-700 dark:text-gray-200 rounded-md hover:bg-gray-50 dark:hover:bg-charcoal-900 focus:outline-none transition-colors shadow-sm font-medium">
+                                <i data-lucide="download" class="w-4 h-4"></i> CSV
+                            </button>
+                            <button id="btn-export-pdf" class="inline-flex items-center gap-2 px-4 py-2 bg-electric text-white rounded-md hover:bg-blue-600 focus:outline-none transition-colors shadow-sm font-medium">
+                                <i data-lucide="file-text" class="w-4 h-4"></i> Export PDF
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Side: Persistent Live Sidebar (Visible on LG screens) -->
+            <aside class="hidden lg:block w-1/3 space-y-6">
+                <div class="bg-white dark:bg-charcoal-800 rounded-xl shadow-sm border border-gray-100 dark:border-charcoal-950 p-6 sticky top-24">
+                    <h3 class="font-bold text-lg mb-4 flex items-center gap-2"><i data-lucide="zap" class="text-electric"></i> Live Summary</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Gross Total Income</p>
+                            <p class="text-xl font-bold" id="live_gti">₹0</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100 dark:border-charcoal-900">
+                            <div>
+                                <p class="text-sm text-gray-500 dark:text-gray-400">Old Regime Tax</p>
+                                <p class="text-lg font-bold text-gray-700 dark:text-gray-300" id="live_old_tax">₹0</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500 dark:text-gray-400 font-medium text-electric">New Regime Tax</p>
+                                <p class="text-lg font-bold text-electric" id="live_new_tax">₹0</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 mt-2 border-t border-gray-100 dark:border-charcoal-900">
+                            <div id="live_winner" class="bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 p-3 rounded-lg text-center font-medium">
+                                Start typing to see calculation
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 pt-4 border-t border-gray-100 dark:border-charcoal-900">
+                        <h4 class="text-sm font-semibold mb-2">Budget 2025 Highlights</h4>
+                        <ul class="text-xs space-y-2 text-gray-600 dark:text-gray-400 list-disc pl-4">
+                            <li>New Regime slab expanded. Nil up to ₹4L, 5% up to ₹8L.</li>
+                            <li>Standard deduction increased to ₹75k in New Regime.</li>
+                            <li>Rebate u/s 87A covers income up to ₹12 Lakhs (New Regime).</li>
+                            <li>LTCG rate changed to 12.5% flat across most assets.</li>
+                        </ul>
+                    </div>
+                </div>
+            </aside>
+            
+        </main>
+
+        <footer class="bg-white dark:bg-charcoal-800 border-t border-gray-200 dark:border-charcoal-950 py-6 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Disclaimer: This calculator is for informational and planning purposes only. Actual tax liability may vary. Consult a qualified CA for tax filing.
+                </p>
+                <p class="text-xs text-gray-400 dark:text-gray-500 mt-2">
+                    Computations based on Income Tax Act, 1961 as amended by Finance Act 2025 (FY 2025-26).
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="taxEngine.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
